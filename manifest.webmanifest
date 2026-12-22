@@ -1,0 +1,17 @@
+{
+  "name": "Word Check K",
+  "short_name": "Word Check K",
+  "description": "英検3級 単語チェック(基本語:月・曜日・数・あいさつ)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f7f2",
+  "theme_color": "#2b6145",
+  "lang": "en",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Check K: Basic words</title>
+<meta name="description" content="A listening word quiz for young English learners. The child reads a simple English clue or a number and picks the matching word from four choices, or taps "I don't know", in short sets with spoken questions and example sentences. Covers months, days of the week, numbers, and greetings for the Eiken Grade 3 level, with a list of words still to learn. Similar to a vocabulary check or flashcard test.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b6145">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f2,#132019);--ink:light-dark(#18301f,#e7f3ea);--card:light-dark(#ffffff,#1b2c22);--sun:#ffc857;--main:light-dark(#2b6145,#8fd1a8);--ok:#1f9d55;--ng:#d93a2f;--line:light-dark(#d4e3d7,#2d4636);--soft:light-dark(#e4efe6,#223829)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.f{font-family:Rubik,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#2b6145;color:#fff;border-bottom:6px solid var(--sun)}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:22px}
+header h1{font-size:clamp(28px,6vw,44px)}
+header p{margin:4px 0 0;opacity:.9}
+.badge{background:var(--sun);color:#3d2a00;border-radius:999px;padding:6px 14px;font-weight:700}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.bar label{font-weight:700;font-size:15px}
+select,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-size:16px}
+.btn.main{background:#2b6145;border-color:#2b6145;color:#fff;font-weight:700}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#3d2a00;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.set{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;min-height:88px;display:flex;flex-direction:column;gap:4px}
+.set b{font-family:Rubik,sans-serif;font-size:20px}
+.set small{opacity:.75;font-size:13px}
+.set.done{border-color:var(--ok)}
+.set .sc{font-weight:700}
+h2{font-size:24px;margin:22px 0 10px}
+</style>
+<header><div class="wrap">
+<div><h1>Word Check K</h1><p>Months · days · numbers · greetings · <span id="sub"></span></p></div>
+<span class="badge" id="totalBadge"></span>
+</div></header>
+
+<main class="wrap">
+<section id="home">
+<div class="bar">
+<label for="voice">Voice</label><select id="voice"></select>
+<label for="speed">Speed</label><select id="speed"><option value="0.75">Slow</option><option value="0.9" selected>Normal</option><option value="1.05">Fast</option></select>
+<label><input type="checkbox" id="readCh" checked> Read the choices</label>
+</div>
+<h2>Choose a set</h2>
+<div class="grid" id="sets"></div>
+<h2>Words to learn</h2>
+<p id="learnNote">Finish a set to see the words to learn here.</p>
+<div class="bar"><button class="btn sun" id="learnBtn">Practice these words</button></div>
+<div id="learnList" class="chips"></div>
+
+<h2>単語マスターリストへの反映(保護者の方へ)</h2>
+<p style="font-size:15px;margin-bottom:4px">「結果を送る」を押すとLINEなどで結果を送れます(送れないときはコピーされます)。届いた文章をClaudeのチャットに貼り付けて「反映して」と送ると、マスターリストの「知っている?」欄に ○ / × が入ります。</p>
+<div class="bar"><button class="btn main" id="sendBtn">結果を送る</button><button class="btn" id="copyBtn">コピーだけする</button><span id="copied" style="font-size:15px"></span></div>
+
+<h2>リセット</h2>
+<div class="bar"><button class="btn" id="resetBtn" style="border-color:var(--ng);color:var(--ng);font-weight:700">結果をすべてリセット</button></div>
+<div id="resetBox" class="hide" style="background:var(--card);border:2px solid var(--ng);border-radius:16px;padding:16px">
+<p style="margin-top:0"><b>すべてのセットの点数と「Words to learn」を消します。</b>元には戻せません。</p>
+<p style="font-size:15px">マスターリストの ○ / × も消したいときは、Claudeのチャットで「④の知っている?欄を空にして」と送ってください。</p>
+<div class="bar"><button class="btn" id="resetNo">やめる</button><button class="btn" id="resetYes" style="background:var(--ng);border-color:var(--ng);color:#fff;font-weight:700">リセットする</button></div>
+</div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 14px;flex-wrap:wrap}
+.prog{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;flex:1 1 160px}
+.prog i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.q{background:var(--card);border-radius:22px;border:2px solid var(--line);padding:clamp(18px,4vw,30px)}
+.def{font-size:clamp(22px,4.6vw,30px);font-family:Rubik,sans-serif;font-weight:500;margin:6px 0 18px}
+.def.num{font-size:clamp(56px,16vw,96px);font-weight:700;letter-spacing:.02em;color:#2b6145;margin:0 0 10px;text-align:center}
+.def.blur{filter:blur(9px);user-select:none}
+.hear{background:var(--sun);border:0;border-radius:50%;width:56px;height:56px;font-size:26px;flex:none}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.ch{grid-template-columns:minmax(0,1fr)}}
+.ch button{min-height:64px;border-radius:16px;border:3px solid var(--line);background:var(--soft);font:600 clamp(20px,4vw,26px) Rubik,sans-serif;display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left}
+.ch button span{background:#2b6145;color:#fff;border-radius:10px;min-width:36px;height:36px;display:grid;place-items:center;font-size:18px;flex:none}
+.ch button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.ch button.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 16%,var(--card))}
+.idk{grid-column:1/-1;min-height:52px!important;justify-content:center;font-size:18px!important;background:var(--card)!important;border-style:dashed!important}
+.idk.pick{border-color:var(--sun)!important;border-style:solid!important}
+.fb{margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--soft)}
+.fb h3{font-size:24px}
+.fb .ex{font-size:19px;margin:8px 0 0}
+.fb .ex b{color:var(--main)}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.tag{font-size:13px;background:var(--sun);color:#3d2a00;border-radius:8px;padding:2px 8px;font-weight:700}
+</style>
+<section id="quiz" class="hide">
+<div class="top"><button class="btn" id="quit">← Sets</button><b class="f" id="qNum"></b><div class="prog"><i id="progBar"></i></div></div>
+<div class="q">
+<div style="display:flex;gap:14px;align-items:flex-start">
+<button class="hear" id="hear" aria-label="Listen again">🔊</button>
+<div style="flex:1"><span class="tag hide" id="moreTag">another meaning</span><p class="def" id="def"></p></div>
+</div>
+<div class="ch" id="choices"></div>
+<div class="fb hide" id="fb"><h3 id="fbTitle"></h3><p class="ex" id="ex"></p></div>
+<div class="row"><label style="align-self:center;font-size:15px"><input type="checkbox" id="hideText"> Listen only</label><button class="btn main hide" id="next">Next →</button></div>
+</div>
+</section>
+
+<style>
+.res{background:var(--card);border-radius:22px;border:2px solid var(--line);padding:24px;text-align:center}
+.big{font-size:clamp(48px,12vw,84px);font-family:Rubik,sans-serif;color:var(--main);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips span{background:var(--card);border:2px solid var(--ng);border-radius:999px;padding:4px 12px;font-weight:700}
+.miss{text-align:left;margin:16px 0 0;padding:0;list-style:none}
+.miss li{padding:10px 0;border-top:1px solid var(--line)}
+.miss b{font-family:Rubik,sans-serif;font-size:20px;color:var(--ng)}
+</style>
+<section id="result" class="hide">
+<div class="res">
+<h2 id="rTitle" style="margin-top:0"></h2>
+<div class="big" id="rScore"></div>
+<p id="rMsg"></p>
+<ul class="miss" id="rMiss"></ul>
+<div class="bar" style="justify-content:center"><button class="btn sun" id="retry">Try the missed words again</button><button class="btn main" id="home2">Back to sets</button><button class="btn" id="rReset">このセットの結果を消す</button></div>
+</div>
+</section>
+</main>
+
+<script type="text/plain" id="data">January|the first month of the year|My birthday is in January.|June,July,March
+February|the second month of the year; the shortest month|February has only 28 days.|November,September,January
+March|the third month of the year|Spring starts in March.|May,April,August
+April|the fourth month of the year|The new school year starts in April.|August,March,October
+May|the fifth month of the year|We have a long holiday in May.|March,June,July
+June|the sixth month of the year|It rains a lot in June.|July,January,May
+July|the seventh month of the year|Summer vacation starts in July.|June,January,August
+August|the eighth month of the year|It is very hot in August.|April,October,July
+September|the ninth month of the year|School starts again in September.|December,November,February
+October|the tenth month of the year; the month of Halloween|Halloween is in October.|August,December,September
+November|the eleventh month of the year|Leaves turn red in November.|December,February,September
+December|the twelfth month of the year; the month of Christmas|Christmas is in December.|November,September,October
+Monday|the day after Sunday|I have a piano lesson on Monday.|Sunday,Friday,Tuesday
+Tuesday|the day after Monday|We have P.E. on Tuesday.|Thursday,Monday,Wednesday
+Wednesday|the day after Tuesday|Wednesday is in the middle of the school week.|Tuesday,Thursday,Saturday
+Thursday|the day after Wednesday|I go swimming on Thursday.|Tuesday,Friday,Wednesday
+Friday|the day after Thursday|Friday is the last school day of the week.|Saturday,Thursday,Monday
+Saturday|the day after Friday|There is no school on Saturday.|Sunday,Friday,Thursday
+Sunday|the day after Saturday|We go to the park on Sunday.|Saturday,Monday,Tuesday
+one|#1|I have one brother.|nine,two,once
+two|#2|I have two cats.|ten,twelve,three
+three|#3|There are three apples.|thirteen,thirty,tree
+four|#4|A dog has four legs.|forty,fourteen,five
+five|#5|I am five years old.|fifty,fifteen,nine
+six|#6|There are six eggs in the box.|sixty,sixteen,seven
+seven|#7|There are seven days in a week.|seventy,seventeen,eleven
+eight|#8|A spider has eight legs.|eighty,eighteen,eleven
+nine|#9|I go to bed at nine.|ninety,nineteen,five
+ten|#10|I can count to ten.|two,twenty,tenth
+eleven|#11|There are eleven players on a soccer team.|seven,twelve,eight
+twelve|#12|There are twelve months in a year.|twenty,two,eleven
+thirteen|#13|My sister is thirteen years old.|thirty,three,thirty-one
+fourteen|#14|February 14th is Valentine's Day.|forty,four,fifteen
+fifteen|#15|It takes fifteen minutes to walk to school.|fifty,five,sixteen
+sixteen|#16|My cousin is sixteen.|sixty,six,seventeen
+seventeen|#17|There are seventeen students in the club.|seventy,seven,eleven
+eighteen|#18|You can drive a car at eighteen in Japan.|eighty,eight,thirteen
+nineteen|#19|My brother is nineteen years old.|ninety,nine,eighteen
+twenty|#20|I have twenty comic books.|twelve,two,thirty
+thirty|#30|There are thirty students in my class.|thirteen,three,forty
+forty|#40|My father is forty years old.|fourteen,four,fifty
+fifty|#50|This pen costs fifty yen.|fifteen,five,sixty
+sixty|#60|There are sixty minutes in an hour.|sixteen,six,seventy
+seventy|#70|My grandpa is seventy years old.|seventeen,seven,sixty
+eighty|#80|My grandma is eighty years old.|eighteen,eight,ninety
+ninety|#90|The old tree is ninety years old.|nineteen,nine,eighty
+hundred|#100|I got a hundred on the test!|thousand,million,ten
+thousand|#1,000|This book costs one thousand yen.|hundred,million,ten
+million|#1,000,000|Millions of people live in Tokyo.|thousand,hundred,billion
+hello|what you say when you meet someone|Hello! How are you?|bye,thanks,pardon
+hi|a friendly, short way to say hello|Hi, Ken! Let's play.|bye,sir,pardon
+bye|what you say when you leave someone|Bye! See you tomorrow.|hello,hi,welcome
+good morning|what you say when you meet someone early in the day|Good morning, everyone!|good night,good afternoon,welcome
+good afternoon|what you say when you meet someone after 12 o'clock in the day|Good afternoon, Mr. Tanaka.|good morning,good night,bye
+good night|what you say before you go to bed|Good night, Mom. See you in the morning.|good morning,good afternoon,hello
+thanks|a short, friendly way to say "thank you"|Thanks for your help!|pardon,sorry,hello
+pardon|what you say when you didn't hear someone and want them to say it again|Pardon? Can you say that again?|thanks,hello,bye
+excuse|you say "___ me" to get someone's attention politely|Excuse me. Where is the station?|pardon,thanks,welcome
+hey|(informal) a word you shout to get someone's attention|Hey! Wait for me!|bye,thanks,pardon
+welcome|what you say to someone who comes to your home or a new place|Welcome to our school!|pardon,bye,sorry
+Mr.|a word before a man's family name|Mr. Suzuki is our teacher.|Mrs.,Ms.,Miss
+Mrs.|a word before the family name of a married woman|Mrs. Brown has two children.|Mr.,Miss,sir
+Ms.|a word before a woman's family name, married or not|Ms. Green is our new English teacher.|Mr.,sir,Mrs.
+Miss|a word before the family name of a girl or a woman who is not married|Miss Smith teaches music.|Mr.,Mrs.,sir
+sir|a polite word to speak to a man whose name you don't know|Excuse me, sir. You dropped your wallet.|Miss,Ms.,Mrs.</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---- data
+const Q=[];let more=false;
+for(const l of $('data').textContent.trim().split('\n')){
+  if(l.startsWith('==')){more=true;continue}
+  const [w,d,e,ds]=l.split('|');Q.push({id:Q.length,w,d,e,ds:ds.split(','),more});
+}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+const R=rng(20261213),order=Q.slice();
+for(let i=order.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+const NSETS=Math.round(Q.length/15),SETS=[];
+for(let s=0;s<NSETS;s++)SETS.push({name:'Set '+(s+1),qs:[]});
+const cap=s=>Math.floor(Q.length/NSETS)+(s<Q.length%NSETS?1:0);
+let si=0;for(const q of order){let k=0;while(k<NSETS&&(SETS[(si+k)%NSETS].qs.length>=cap((si+k)%NSETS)||SETS[(si+k)%NSETS].qs.some(x=>x.w===q.w)))k++;SETS[(si+k)%NSETS].qs.push(q);si=(si+1)%NSETS}
+$('sub').textContent=`${Q.length} questions in ${NSETS} sets`;
+// ---- storage
+const KEY='wordCheckK.v1';
+let S={sets:{},seen:{}};
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// ---- speech
+const synth=window.speechSynthesis;let voices=[];
+function loadVoices(){
+  if(!synth)return;
+  voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+  const pref=S.voice||(voices.find(v=>/Ava.*Multilingual/i.test(v.name))||voices.find(v=>/Eric/i.test(v.name))||voices.find(v=>/en-US/i.test(v.lang))||voices[0]||{}).name;
+  $('voice').innerHTML=voices.map(v=>`<option${v.name===pref?' selected':''}>${esc(v.name)}</option>`).join('')||'<option>No English voice</option>';
+}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+$('voice').onchange=e=>{S.voice=e.target.value;save()};
+if(S.speed)$('speed').value=S.speed;
+$('speed').onchange=e=>{S.speed=e.target.value;save()};
+if(S.readCh===false)$('readCh').checked=false;
+$('readCh').onchange=e=>{S.readCh=e.target.checked;save()};
+function say(list){
+  if(!synth)return;synth.cancel();
+  const v=voices.find(x=>x.name===$('voice').value);
+  for(const t of list){const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=+$('speed').value;synth.speak(u)}
+}
+// ---- home
+function today(){const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`}
+function renderHome(){
+  $('sets').innerHTML=SETS.map((s,i)=>{const r=S.sets[i];return `<button class="set${r?' done':''}" data-i="${i}"><b>${esc(s.name)}</b><small>${s.qs.length} questions</small>${r?`<span class="sc">${r.score} / ${r.total}</span><small>${esc(r.date)}</small>`:'<small>not yet</small>'}</button>`}).join('');
+  const checked=Object.keys(S.seen).length;
+  $('totalBadge').textContent=`${checked} / ${Q.length} checked`;
+  const miss=Q.filter(q=>S.seen[q.id]===0);
+  $('learnList').innerHTML=miss.map(q=>`<span>${esc(q.w)}</span>`).join('');
+  $('learnNote').textContent=miss.length?`${miss.length} words to learn. They leave this list when you get them right.`:(checked?'No words to learn right now. Great job!':'Finish a set to see the words to learn here.');
+  $('learnBtn').classList.toggle('hide',!miss.length);
+}
+$('sets').onclick=e=>{const b=e.target.closest('.set');if(b){const i=+b.dataset.i;start(SETS[i].qs,SETS[i].name,i)}};
+$('learnBtn').onclick=()=>{const m=Q.filter(q=>S.seen[q.id]===0);start(m.slice(0,15),'Words to learn',null)};
+function resultText(){
+  const ok=[...new Set(Q.filter(q=>S.seen[q.id]===1&&!Q.some(x=>x.w===q.w&&S.seen[x.id]===0)).map(q=>q.w))];
+  const ng=[...new Set(Q.filter(q=>S.seen[q.id]===0).map(q=>q.w))];
+  const d=new Date();
+  return {n:ok.length+ng.length,txt:[`Word Check K の結果 (${d.getMonth()+1}/${d.getDate()}・${ok.length+ng.length}語)`,...ok.map(w=>'○ '+w),...ng.map(w=>'× '+w)].join('\n')};
+}
+async function copyResults(){const r=resultText();try{await navigator.clipboard.writeText(r.txt);$('copied').textContent=`${r.n}語をコピーしました`}catch(e){$('copied').textContent='コピーできませんでした'}}
+$('copyBtn').onclick=copyResults;
+$('sendBtn').onclick=async()=>{const r=resultText();if(!r.n){$('copied').textContent='まだ結果がありません';return}
+  if(navigator.share){try{await navigator.share({title:'Word Check K',text:r.txt});$('copied').textContent='';return}catch(e){if(e&&e.name==='AbortError')return}}
+  copyResults()};
+// ---- quiz
+let run=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id){for(const s of ['home','quiz','result'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
+function start(qs,name,setIndex){if(!qs.length)return;run={qs:shuffle(qs),name,setIndex,i:0,score:0,miss:[]};show('quiz');ask()}
+function ask(){
+  const q=run.qs[run.i];run.opts=shuffle([q.w,...q.ds]);run.done=false;
+  $('qNum').textContent=`${run.name} · ${run.i+1} / ${run.qs.length}`;
+  $('progBar').style.width=(run.i/run.qs.length*100)+'%';
+  const isNum=q.d.startsWith('#');$('def').textContent=isNum?q.d.slice(1):q.d;$('def').classList.toggle('num',isNum);$('def').classList.toggle('blur',!isNum&&$('hideText').checked);
+  $('moreTag').classList.add('hide');
+  $('choices').innerHTML=run.opts.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${esc(o)}</button>`).join('')+'<button class="idk" data-k="idk">I don\'t know</button>';
+  $('fb').classList.add('hide');$('next').classList.add('hide');
+  speakQ();
+}
+function speakQ(){const q=run.qs[run.i];if(q.d.startsWith('#')){say(['What is this number in English?']);return}const list=[q.d.replace('___','blank')];if($('readCh').checked)run.opts.forEach((o,k)=>list.push(`${'ABCD'[k]}. ${o}.`));say(list)}
+$('hear').onclick=()=>run&&speakQ();
+$('hideText').onchange=()=>$('def').classList.toggle('blur',$('hideText').checked&&!run?.done);
+$('choices').onclick=e=>{
+  const b=e.target.closest('button');if(!b||run.done)return;
+  run.done=true;const q=run.qs[run.i],idk=b.dataset.k==='idk',pick=idk?null:run.opts[+b.dataset.k],right=pick===q.w;
+  [...$('choices').children].forEach((c,k)=>{if(run.opts[k]===q.w)c.classList.add('ok');else if(c===b)c.classList.add(idk?'pick':'ng')});
+  if(right)run.score++;else run.miss.push(q);
+  S.seen[q.id]=right?1:0;save();
+  $('def').classList.remove('blur');
+  $('fbTitle').textContent=right?'Great!':idk?`It's "${q.w}". Let's learn it!`:`The answer is "${q.w}".`;
+  $('fbTitle').style.color=right?'var(--ok)':'var(--ng)';
+  const re=new RegExp('\\b('+q.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*)','i');
+  $('ex').innerHTML=esc(q.e).replace(re,'<b>$1</b>');
+  $('fb').classList.remove('hide');$('next').classList.remove('hide');$('next').focus();
+  say([right?'Great!':idk?`It's ${q.w}. Let's learn it!`:`The answer is ${q.w}.`,q.e]);
+};
+$('next').onclick=()=>{run.i++;if(run.i<run.qs.length)ask();else finish()};
+$('quit').onclick=()=>{synth&&synth.cancel();run=null;renderHome();show('home')};
+function finish(){
+  synth&&synth.cancel();
+  if(run.setIndex!==null)S.sets[run.setIndex]={score:run.score,total:run.qs.length,date:today()};save();
+  $('rTitle').textContent=run.name;
+  $('rScore').textContent=`${run.score} / ${run.qs.length}`;
+  const p=run.score/run.qs.length;
+  $('rMsg').textContent=p===1?'Perfect! You know all of these words.':p>=.8?'Very good! Just a few words to learn.':'Good try! Let\'s learn the missed words.';
+  $('rMiss').innerHTML=run.miss.map(q=>`<li><b>${esc(q.w)}</b> — ${esc(q.d.replace(/^#/,''))}</li>`).join('');
+  $('retry').classList.toggle('hide',!run.miss.length);
+  $('rReset').classList.toggle('hide',run.setIndex===null);
+  show('result');say([`You got ${run.score} out of ${run.qs.length}.`]);
+}
+$('retry').onclick=()=>start(run.miss,run.name+' (again)',null);
+$('rReset').onclick=()=>{if(run.setIndex===null)return;delete S.sets[run.setIndex];for(const q of SETS[run.setIndex].qs)delete S.seen[q.id];save();run=null;renderHome();show('home')};
+// ---- reset all
+$('resetBtn').onclick=()=>{$('resetBox').classList.remove('hide');$('resetNo').focus()};
+$('resetNo').onclick=()=>$('resetBox').classList.add('hide');
+$('resetYes').onclick=async()=>{
+  S.sets={};S.seen={};save();$('resetBox').classList.add('hide');renderHome();
+};
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+$('home2').onclick=()=>{run=null;renderHome();show('home')};
+renderHome();
+}
+</script>
+</body>
+</html>
